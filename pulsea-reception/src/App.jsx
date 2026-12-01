@@ -1,122 +1,131 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { clients as initialClients, plans } from "./data";
+import ClientList from "./components/ClientList";
+import ClientCard from "./components/ClientCard";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [clients, setClients] = useState(initialClients);
+  const [search, setSearch] = useState("");
+  const [selectedClientId, setSelectedClientId] = useState(null);
+
+  const selectedClient = clients.find(
+    (client) => client.id === selectedClientId
+  );
+
+  const currentPlan = plans.find(
+    (plan) => plan.id === selectedClient?.membership?.planId
+  );
+
+  const getMembershipStatus = (membership) => {
+    if (!membership) return "Нет абонемента";
+
+    const today = new Date().toISOString().split("T")[0];
+
+    if (membership.endDate < today) return "Истёк";
+    if (membership.visitsLeft === 0) return "Занятия закончились";
+
+    return "Активен";
+  };
+
+  const status = selectedClient
+    ? getMembershipStatus(selectedClient.membership)
+    : null;
+
+  const activeMemberships = clients.filter(
+    (client) => getMembershipStatus(client.membership) === "Активен"
+  ).length;
+
+  const inactiveMemberships = clients.length - activeMemberships;
+
+  const handleVisit = () => {
+    if (!selectedClient || status !== "Активен") return;
+
+    const today = new Date().toISOString().split("T")[0];
+
+    setClients((prevClients) =>
+      prevClients.map((client) => {
+        if (client.id !== selectedClientId) return client;
+
+        return {
+          ...client,
+          membership: {
+            ...client.membership,
+            visitsLeft:
+              client.membership.visitsLeft === null
+                ? null
+                : client.membership.visitsLeft - 1,
+          },
+          visits: [today, ...client.visits],
+        };
+      })
+    );
+  };
+
+  const handleSellMembership = (planId) => {
+    const plan = plans.find((item) => item.id === Number(planId));
+
+    if (!plan || !selectedClient) return;
+
+    const today = new Date();
+    const endDate = new Date(today);
+    endDate.setDate(endDate.getDate() + plan.days);
+
+    setClients((prevClients) =>
+      prevClients.map((client) =>
+        client.id === selectedClientId
+          ? {
+              ...client,
+              membership: {
+                planId: plan.id,
+                endDate: endDate.toISOString().split("T")[0],
+                visitsLeft: plan.visits,
+              },
+            }
+          : client
+      )
+    );
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-slate-50 text-slate-800">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div>
+              <h1 className="font-bold">Панель управления</h1>
+              <span className="text-xs text-slate-400">
+                Управление клиентами и посещениями
+              </span>
+            </div>
+          </div>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <span className="rounded-full bg-violet-50 px-4 py-2 text-sm font-medium text-violet-600">
+            Ресепшен
+          </span>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <main className="mx-auto max-w-7xl px-4 py-6">
+        <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
+          <ClientList
+            clients={clients}
+            search={search}
+            setSearch={setSearch}
+            onSelectClient={setSelectedClientId}
+            selectedClientId={selectedClientId}
+          />
+
+          <ClientCard
+            client={selectedClient}
+            plan={currentPlan}
+            status={status}
+            onVisit={handleVisit}
+            onSellMembership={handleSellMembership}
+          />
+        </section>
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
