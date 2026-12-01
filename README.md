@@ -1,4 +1,4 @@
-# PULSE — CRM для фитнес-клуба
+# Панель управления для ресепшена
 
 [![GitHub last commit](https://img.shields.io/github/last-commit/diemeoow/pulsea-reception)](https://github.com/diemeoow/pulsea-reception/commits/main)
 [![GitHub Pages](https://img.shields.io/badge/demo-online-brightgreen)](https://diemeoow.github.io/pulsea-reception/)
