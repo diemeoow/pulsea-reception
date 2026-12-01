@@ -1,12 +1,24 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { clients as initialClients, plans } from "./data";
 import ClientList from "./components/ClientList";
 import ClientCard from "./components/ClientCard";
 
+
 function App() {
-  const [clients, setClients] = useState(initialClients);
+    const [clients, setClients] = useState(() => {
+        const savedClients = localStorage.getItem("clients");
+
+        return savedClients
+        ? JSON.parse(savedClients)
+        : initialClients;
+    });
+
   const [search, setSearch] = useState("");
   const [selectedClientId, setSelectedClientId] = useState(null);
+
+  useEffect(() => {
+    localStorage.setItem("clients", JSON.stringify(clients));
+  }, [clients]);
 
   const selectedClient = clients.find(
     (client) => client.id === selectedClientId
@@ -89,19 +101,13 @@ function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4">
             <div>
-              <h1 className="font-bold">Панель управления</h1>
-              <span className="text-xs text-slate-400">
+                <h1 className="text-lg font-bold">Панель управления</h1>
+                <span className="text-xs text-slate-400">
                 Управление клиентами и посещениями
-              </span>
+                </span>
             </div>
-          </div>
-
-          <span className="rounded-full bg-violet-50 px-4 py-2 text-sm font-medium text-violet-600">
-            Ресепшен
-          </span>
         </div>
       </header>
 
